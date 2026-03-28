@@ -1,0 +1,73 @@
+name: "SiteShadow Scan"
+description: "Scan changed files in a PR for security vulnerabilities using SiteShadow SAST"
+author: "SiteShadow"
+
+branding:
+  icon: "shield"
+  color: "orange"
+
+inputs:
+  api-key:
+    description: "SiteShadow API key"
+    required: true
+  fail-on:
+    description: "Fail the check if findings at this severity or above are found. Options: critical, high, medium, low, none"
+    required: false
+    default: "critical"
+  comment:
+    description: "Post a PR comment with findings summary"
+    required: false
+    default: "true"
+  sarif:
+    description: "Upload SARIF to GitHub Code Scanning"
+    required: false
+    default: "true"
+
+outputs:
+  findings-count:
+    description: "Total number of findings"
+  critical-count:
+    description: "Number of critical findings"
+  high-count:
+    description: "Number of high findings"
+  sarif-file:
+    description: "Path to the SARIF output file"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Get changed files
+      id: changed
+      shell: bash
+      run: |
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          gh pr diff ${{ github.event.pull_request.number }} --name-only > /tmp/ss-changed-files.txt
+        else
+          # For push events, compare with parent commit
+          git diff --name-only HEAD~1 > /tmp/ss-changed-files.txt
+        fi
+        echo "count=$(wc -l < /tmp/ss-changed-files.txt | tr -d ' ')" >> $GITHUB_OUTPUT
+      env:
+        GH_TOKEN: ${{ github.token }}
+
+    - name: Scan files
+      id: scan
+      shell: bash
+      run: |
+        ${{ github.action_path }}/scan.sh
+      env:
+        SITESHADOW_API_KEY: ${{ inputs.api-key }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        POST_COMMENT: ${{ inputs.comment }}
+        UPLOAD_SARIF: ${{ inputs.sarif }}
+        GITHUB_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        SHA: ${{ github.sha }}
+
+    - name: Upload SARIF
+      if: inputs.sarif == 'true' && always()
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: /tmp/ss-results.sarif
+      continue-on-error: true
