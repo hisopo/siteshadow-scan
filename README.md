@@ -2,6 +2,20 @@
 
 Scan changed files in your PRs for security vulnerabilities using [SiteShadow](https://siteshadow.com) SAST.
 
+## Repository Role
+
+This repository is the public GitHub Action distribution surface for SiteShadow.
+It is not the scanner engine or hosted API source of truth.
+
+- Scanner engine, rules, taint analysis, SARIF behavior, benchmark policy, CLI
+  behavior, VS Code extension source, hosted API behavior, and release gates live
+  in `hisopo/siteshadow-product`.
+- This repository should contain only the installable action wrapper, public
+  action documentation, release tags, and packaging metadata for
+  `uses: hisopo/siteshadow-scan@...`.
+- Scanner-quality fixes must be implemented and reviewed in
+  `hisopo/siteshadow-product`, then published here as a release artifact.
+
 - 2,000+ security rules
 - Taint tracking across functions (SQL injection, XSS, command injection, SSRF)
 - SARIF upload to GitHub Code Scanning

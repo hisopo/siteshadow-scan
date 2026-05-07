@@ -2,6 +2,12 @@ name: "SiteShadow Scan"
 description: "Scan changed files in a PR for security vulnerabilities using SiteShadow SAST"
 author: "SiteShadow"
 
+# Repository boundary:
+# hisopo/siteshadow-scan is the public GitHub Action distribution repo.
+# Scanner engine, rule, taint, SARIF, benchmark, CLI, VS Code extension, and
+# hosted API changes belong in hisopo/siteshadow-product and are published here
+# only as release artifacts.
+
 branding:
   icon: "shield"
   color: "orange"
