@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  action-wrapper:
+    name: Action wrapper
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate action metadata
+        run: ruby -e 'require "yaml"; YAML.load_file("action.yml")'
+
+      - name: Check scanner script syntax
+        run: bash -n scan.sh
